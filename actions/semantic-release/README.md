@@ -92,6 +92,8 @@ To run with `contents: write` only, turn comments off:
 
 `changelog`, `commit-analyzer`, `exec`, `git`, `github`, `npm` and `release-notes-generator`, plus the `conventionalcommits` preset. See [`package.json`](package.json) for versions.
 
+The `npm` plugin runs the npm that comes with Node, not its own bundled copy, which has known vulnerabilities.
+
 ## Good to know
 
 - **Fetch the full history.** Without `fetch-depth: 0`, semantic-release cannot find the last version.

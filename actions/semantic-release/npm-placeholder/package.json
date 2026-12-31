@@ -1,0 +1,6 @@
+{
+  "name": "npm-placeholder",
+  "description": "Replaces the npm CLI that @semantic-release/npm bundles, along with its known vulnerabilities. The plugin runs the npm that comes with Node instead.",
+  "version": "1.0.0",
+  "private": true
+}
