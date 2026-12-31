@@ -1,0 +1,40 @@
+---
+name: Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+# Never interrupt a release that is in progress.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: ${{ github.event_name == 'pull_request' && 'Preview release' || 'Release' }}
+    # Forks get a read-only token, so a dry run cannot work there. Dependabot is
+    # skipped so that unreviewed packages never run with a write token.
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # Push tags and create releases. Dry runs test push access.
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # semantic-release needs every tag and commit.
+          persist-credentials: false
+
+      - name: Run semantic-release
+        uses: $/actions/semantic-release
+        with:
+          github-token: ${{ github.token }}
+          dry-run: ${{ github.event_name == 'pull_request' }}

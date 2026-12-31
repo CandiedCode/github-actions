@@ -1,0 +1,29 @@
+---
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /actions/*
+    schedule:
+      interval: weekly
+    # Give the community time to spot a compromised release.
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /actions/semantic-release
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    # `fix` makes toolchain updates publish a patch release.
+    commit-message:
+      prefix: fix
+      include: scope
+    groups:
+      semantic-release:
+        patterns: ['*']

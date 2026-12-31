@@ -1,0 +1,56 @@
+---
+name: Semantic Release
+description: Version and publish a repository with a pinned semantic-release toolchain
+
+inputs:
+  github-token:
+    description: Token used to push tags and create releases. Needs `contents:write`.
+    required: true
+  dry-run:
+    description: Check the release config and preview the next version without publishing. Must be `true` or `false`.
+    required: false
+    default: 'false'
+  working-directory:
+    description: Directory that contains the semantic-release config
+    required: false
+    default: '.'
+  extra-plugins:
+    description: Space-separated npm packages to add to the toolchain, each with an exact version (`name@1.2.3`)
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: '^26.13.0'
+        # By default this is the job's token, which this step does not need.
+        token: ''
+        # A shared cache could be used to tamper with a job that can publish.
+        package-manager-cache: false
+
+    - name: Install toolchain
+      shell: bash
+      run: cd "$GITHUB_ACTION_PATH" && npm ci --ignore-scripts --no-audit --no-fund
+
+    - name: Install extra plugins
+      if: inputs.extra-plugins != ''
+      shell: bash
+      env:
+        EXTRA_PLUGINS: ${{ inputs.extra-plugins }}
+      run: '"$GITHUB_ACTION_PATH/install-extra-plugins.sh"'
+
+    - name: Verify package signatures
+      shell: bash
+      run: cd "$GITHUB_ACTION_PATH" && npm audit signatures
+
+    # The only step that receives the token.
+    - name: Run semantic-release
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        DRY_RUN: ${{ inputs.dry-run }}
+      run: '"$GITHUB_ACTION_PATH/release.sh"'
