@@ -17,6 +17,7 @@ Shareable GitHub Actions for use across repositories.
 Run the checks locally with [Bats](https://github.com/bats-core/bats-core) and [ShellCheck](https://www.shellcheck.net):
 
 ```bash
-bats tests/
-shellcheck actions/*/*.sh tests/*.bats
+make check
 ```
+
+Run `make` to see every command. The Makefile follows [this standard](https://github.com/CandiedCode/candiedbrain/blob/main/standards/makefile.md).

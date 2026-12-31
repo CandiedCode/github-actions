@@ -34,7 +34,7 @@ jobs:
           advanced-security: false # Report in the log, so no write access is needed.
 
       - name: Check shell scripts
-        run: shellcheck actions/*/*.sh tests/*.bats
+        run: make bash/lint
 
   test:
     name: Test
@@ -61,7 +61,7 @@ jobs:
           file-install: false
 
       - name: Run tests
-        run: bats tests/
+        run: make bash/test
 
   # Release previews skip Dependabot, so this is what tests toolchain updates.
   toolchain:
