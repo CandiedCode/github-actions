@@ -25,6 +25,8 @@ setup() {
   echo "args=$*"
   echo "event=$GITHUB_EVENT_NAME"
   echo "ref=$GITHUB_REF"
+  echo "branch=$(git branch --show-current)"
+  echo "commit=$(git rev-parse HEAD)"
   echo "GITHUB_TOKEN=$GITHUB_TOKEN"
   echo "GH_TOKEN=${GH_TOKEN-unset}"
 } > "$CALLS"
@@ -39,6 +41,13 @@ FAKE
 
   chmod +x "${bin}/semantic-release" "${bin}/npm"
   PATH="${bin}:${PATH}"
+
+  # Like a pull request checkout: a commit with no local branch.
+  git init --quiet "${BATS_TEST_TMPDIR}/repo"
+  cd "${BATS_TEST_TMPDIR}/repo" || return 1
+  git -c user.name=test -c user.email=test@example.com \
+    commit --quiet --allow-empty --message 'feat: test'
+  git switch --quiet --detach
 }
 
 called_with() {
@@ -78,6 +87,17 @@ called_with() {
   called_with 'args=--dry-run --branches=feature/login'
   called_with 'event=push'
   called_with 'ref=refs/heads/feature/login'
+}
+
+@test "release: a dry run creates the head branch at the checked-out commit" {
+  local commit
+  commit="$(git rev-parse HEAD)"
+  # An outdated local copy of the branch must be replaced.
+  git branch feature/login "$(git -c user.name=test -c user.email=test@example.com commit-tree -m old 'HEAD^{tree}')"
+  DRY_RUN=true run "${SCRIPTS}/release.sh"
+  [ "$status" -eq 0 ]
+  called_with 'branch=feature/login'
+  called_with "commit=${commit}"
 }
 
 @test "release: a dry run outside a pull request uses the current branch" {

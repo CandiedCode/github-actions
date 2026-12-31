@@ -97,6 +97,8 @@ To run with `contents: write` only, turn comments off:
 - **Fetch the full history.** Without `fetch-depth: 0`, semantic-release cannot find the last version.
 - **Squash merging uses the squash commit's message, which is usually the pull request title.** The preview reads the branch's commits instead, so the two can disagree.
 - **Dry runs do not test everything.** They skip the steps that change files or publish, and ignore the config's `branches` setting.
+- **Dry runs fail on some branch names.** This affects branches that are themselves named like a maintenance branch (`1.x`, `1.1.x`), contain a comma, or are called `false`. Real releases from maintenance branches still work.
+- **Dry runs switch branches.** They create or reset a local branch, named after the one being previewed, at the checked-out commit.
 - **Always add a config.** Without one, semantic-release uses its defaults, which include publishing to npm.
 - **Later steps in the job use Node 26.** Set up another version afterwards if you need one.
 - **Plugins can use the release token.** This includes anything in `extra-plugins` and any command run by `exec`. Only add code you trust.

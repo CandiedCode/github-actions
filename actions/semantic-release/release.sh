@@ -26,6 +26,11 @@ branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
 export GITHUB_EVENT_NAME=push
 export GITHUB_REF="refs/heads/${branch}"
 
+# Pull requests are checked out as a merge commit with no local branch. Create
+# one, or semantic-release misses tags added to the base branch since the pull
+# request was opened and previews the wrong version.
+git switch --quiet --force-create "$branch"
+
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 

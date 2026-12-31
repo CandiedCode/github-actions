@@ -26,6 +26,8 @@ runs:
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: '26'
+        # By default this is the job's token, which this step does not need.
+        token: ''
         # A shared cache could be used to tamper with a job that can publish.
         package-manager-cache: false
 
