@@ -99,7 +99,8 @@ jobs:
           node --input-type=module --eval '
             import { readFileSync } from "node:fs";
             const { dependencies } = JSON.parse(readFileSync("package.json"));
-            for (const name of Object.keys(dependencies)) {
+            for (const [name, version] of Object.entries(dependencies)) {
+              if (version.startsWith("file:")) continue; // The npm placeholder has no code.
               await import(name);
               console.log("Loaded", name);
             }
