@@ -1,0 +1,7 @@
+---
+paths:
+  .github/workflows/release.yaml:
+    ignore:
+      # actionlint does not support `uses: $/...` yet:
+      # https://github.com/rhysd/actionlint/issues/711
+      - 'specifying action "\$/actions/semantic-release" in invalid format'
