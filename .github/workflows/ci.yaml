@@ -51,6 +51,10 @@ jobs:
       - name: Set up Bats
         uses: bats-core/bats-action@3566550e0f594451ac0f58fcbfdeca93aa29a45e # 4.1.0
         with:
+          bats-version: 1.14.0
+          # Anonymous downloads share a rate limit with other runners. This token
+          # is read-only.
+          github-token: ${{ github.token }}
           support-install: false
           assert-install: false
           detik-install: false
